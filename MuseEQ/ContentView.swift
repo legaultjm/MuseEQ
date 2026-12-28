@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @Bindable var model: RecorderModel
     @Bindable var loop: LoopModel
+    let finder: SoundFinder
     @State private var selection: Recording.ID?
 
     var body: some View {
@@ -15,7 +16,9 @@ struct ContentView: View {
             .navigationSplitViewColumnWidth(min: 280, ideal: 310, max: 400)
         } detail: {
             if let recording = loop.recording {
-                LoopView(model: loop, recording: recording, isRecording: model.isRecording)
+                LoopView(
+                    model: loop, finder: finder, recording: recording, isRecording: model.isRecording)
+                    .id(recording.id)
             } else {
                 ContentUnavailableView(
                     "No Recording Selected", systemImage: "repeat",
@@ -26,6 +29,7 @@ struct ContentView: View {
         .onAppear { selection = model.recordings.first?.id }
         .onChange(of: selection) {
             loop.open(model.recordings.first { $0.id == selection })
+            finder.open(loop.recording)
         }
         .onChange(of: model.recordings.first?.id) { _, newest in selection = newest }
     }

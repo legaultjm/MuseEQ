@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LoopView: View {
     @Bindable var model: LoopModel
+    let finder: SoundFinder
     let recording: Recording
     let isRecording: Bool
     @State private var selection: EQBand.ID?
@@ -12,6 +13,8 @@ struct LoopView: View {
             VStack(alignment: .leading, spacing: 18) {
                 WaveformView(model: model)
                 loopControls
+                Divider()
+                LeadsView(loop: model, finder: finder, recording: recording)
                 Divider()
                 listening
                 EQCurveView(
@@ -77,7 +80,9 @@ struct LoopView: View {
 
     private var levelNote: String {
         guard let render = model.render, render.noCurve !== render.fullCurve else {
-            return "The curve is flat, so both choices play your recording untouched."
+            return model.heard == nil
+                ? "The curve is flat, so both choices play your recording untouched."
+                : "The curve is flat, so both choices play this sound the same."
         }
         func amount(_ level: Double) -> String {
             level > -0.05 ? "unchanged" : "\((-level).formatted(.number.precision(.fractionLength(1)))) dB quieter"
