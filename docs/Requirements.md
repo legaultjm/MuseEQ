@@ -27,6 +27,7 @@ The system is designed for an M5 Max (128 GB) but should run well on other Apple
 ### Capture
 - Use Core Audio Process Tap API (`AudioHardwareCreateProcessTap`) for driverless interception of system audio output on macOS 14.2+.
 - Requires the user to allow System Audio Recording in macOS. The app must declare `NSAudioCaptureUsageDescription`, and must explain what to do if permission is refused.
+- Capture the output device's own stream, not a global stereo mix. In testing on macOS 27.3, the global mix was resampled even at matching sample rates, while the device stream was identical to what was played.
 - Exclude MuseEQ's own output from the capture, so loop playback is never recorded into a session.
 - Must capture from Tidal desktop and YouTube/browser (and any other system audio).
 - High-fidelity path: no unnecessary resampling or quality loss in the capture itself. Record at the format the system is playing, and handle that format or output device changing mid-session.

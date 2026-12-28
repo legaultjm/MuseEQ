@@ -5,165 +5,125 @@
 	};
 	objectVersion = 77;
 	objects = {
-		4D5553455100000000000001 = {
+
+/* Begin PBXContainerItemProxy section */
+		4D5553455100000000000001 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 4D5553455100000000000002;
+			containerPortal = 4D5553455100000000000002 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 4D5553455100000000000003;
 			remoteInfo = MuseEQ;
 		};
-		4D5553455100000000000004 = {
-			isa = PBXTargetDependency;
-			target = 4D5553455100000000000003;
-			targetProxy = 4D5553455100000000000001;
-		};
-		4D5553455100000000000005 = {
-			isa = PBXFileReference;
-			explicitFileType = wrapper.application;
-			includeInIndex = 0;
-			path = MuseEQ.app;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		4D5553455100000000000006 = {
-			isa = PBXFileReference;
-			explicitFileType = wrapper.cfbundle;
-			includeInIndex = 0;
-			path = MuseEQTests.xctest;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		4D5553455100000000000007 = {
-			isa = PBXFileReference;
-			lastKnownFileType = text.plist.xml;
-			path = Config/Info.plist;
-			sourceTree = "<group>";
-		};
-		4D5553455100000000000008 = {
-			isa = PBXFileReference;
-			lastKnownFileType = net.daringfireball.markdown;
-			path = README.md;
-			sourceTree = "<group>";
-		};
-		4D5553455100000000000009 = {
-			isa = PBXFileReference;
-			lastKnownFileType = net.daringfireball.markdown;
-			path = docs/Requirements.md;
-			sourceTree = "<group>";
-		};
-		4D555345510000000000000A = {
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		4D5553455100000000000005 /* MuseEQ.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MuseEQ.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D5553455100000000000006 /* MuseEQTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MuseEQTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D5553455100000000000007 /* Config/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Config/Info.plist; sourceTree = "<group>"; };
+		4D5553455100000000000008 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		4D5553455100000000000009 /* docs/Requirements.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = docs/Requirements.md; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4D555345510000000000000A /* MuseEQ */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = MuseEQ;
 			sourceTree = "<group>";
 		};
-		4D555345510000000000000B = {
+		4D555345510000000000000B /* MuseEQTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = MuseEQTests;
 			sourceTree = "<group>";
 		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4D5553455100000000000010 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D5553455100000000000015 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
 		4D555345510000000000000C = {
 			isa = PBXGroup;
 			children = (
-				4D5553455100000000000008,
-				4D5553455100000000000009,
-				4D5553455100000000000007,
-				4D555345510000000000000A,
-				4D555345510000000000000B,
-				4D555345510000000000000D,
+				4D5553455100000000000008 /* README.md */,
+				4D5553455100000000000009 /* docs/Requirements.md */,
+				4D5553455100000000000007 /* Config/Info.plist */,
+				4D555345510000000000000A /* MuseEQ */,
+				4D555345510000000000000B /* MuseEQTests */,
+				4D555345510000000000000D /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		4D555345510000000000000D = {
+		4D555345510000000000000D /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				4D5553455100000000000005,
-				4D5553455100000000000006,
+				4D5553455100000000000005 /* MuseEQ.app */,
+				4D5553455100000000000006 /* MuseEQTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
 		4D5553455100000000000003 /* MuseEQ */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 4D555345510000000000000E;
+			buildConfigurationList = 4D555345510000000000000E /* Build configuration list for PBXNativeTarget "MuseEQ" */;
 			buildPhases = (
-				4D555345510000000000000F,
-				4D5553455100000000000010,
-				4D5553455100000000000011,
+				4D555345510000000000000F /* Sources */,
+				4D5553455100000000000010 /* Frameworks */,
+				4D5553455100000000000011 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				4D555345510000000000000A,
+				4D555345510000000000000A /* MuseEQ */,
 			);
 			name = MuseEQ;
 			productName = MuseEQ;
-			productReference = 4D5553455100000000000005;
+			productReference = 4D5553455100000000000005 /* MuseEQ.app */;
 			productType = "com.apple.product-type.application";
 		};
 		4D5553455100000000000012 /* MuseEQTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 4D5553455100000000000013;
+			buildConfigurationList = 4D5553455100000000000013 /* Build configuration list for PBXNativeTarget "MuseEQTests" */;
 			buildPhases = (
-				4D5553455100000000000014,
-				4D5553455100000000000015,
-				4D5553455100000000000016,
+				4D5553455100000000000014 /* Sources */,
+				4D5553455100000000000015 /* Frameworks */,
+				4D5553455100000000000016 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				4D5553455100000000000004,
+				4D5553455100000000000004 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				4D555345510000000000000B,
+				4D555345510000000000000B /* MuseEQTests */,
 			);
 			name = MuseEQTests;
 			productName = MuseEQTests;
-			productReference = 4D5553455100000000000006;
+			productReference = 4D5553455100000000000006 /* MuseEQTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		4D555345510000000000000F = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		4D5553455100000000000010 = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		4D5553455100000000000011 = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		4D5553455100000000000014 = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		4D5553455100000000000015 = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		4D5553455100000000000016 = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		4D5553455100000000000002 = {
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4D5553455100000000000002 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
@@ -173,7 +133,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 4D5553455100000000000017;
+			buildConfigurationList = 4D5553455100000000000017 /* Build configuration list for PBXProject "MuseEQ" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -181,22 +141,68 @@
 				Base,
 			);
 			mainGroup = 4D555345510000000000000C;
-			productRefGroup = 4D555345510000000000000D;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4D555345510000000000000D /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				4D5553455100000000000003,
-				4D5553455100000000000012,
+				4D5553455100000000000003 /* MuseEQ */,
+				4D5553455100000000000012 /* MuseEQTests */,
 			);
 		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4D5553455100000000000011 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D5553455100000000000016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4D555345510000000000000F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D5553455100000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4D5553455100000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4D5553455100000000000003 /* MuseEQ */;
+			targetProxy = 4D5553455100000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
 		4D5553455100000000000018 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ARCHS = arm64;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
@@ -218,11 +224,11 @@
 		4D5553455100000000000019 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ARCHS = arm64;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -237,15 +243,6 @@
 			};
 			name = Release;
 		};
-		4D5553455100000000000017 = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				4D5553455100000000000018,
-				4D5553455100000000000019,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		4D555345510000000000001A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -254,7 +251,10 @@
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.legaultjm.MuseEQ;
 			};
 			name = Debug;
@@ -267,19 +267,13 @@
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.legaultjm.MuseEQ;
 			};
 			name = Release;
-		};
-		4D555345510000000000000E = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				4D555345510000000000001A,
-				4D555345510000000000001B,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
 		};
 		4D555345510000000000001C /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -299,15 +293,37 @@
 			};
 			name = Release;
 		};
-		4D5553455100000000000013 = {
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4D555345510000000000000E /* Build configuration list for PBXNativeTarget "MuseEQ" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				4D555345510000000000001C,
-				4D555345510000000000001D,
+				4D555345510000000000001A /* Debug */,
+				4D555345510000000000001B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		4D5553455100000000000013 /* Build configuration list for PBXNativeTarget "MuseEQTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D555345510000000000001C /* Debug */,
+				4D555345510000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4D5553455100000000000017 /* Build configuration list for PBXProject "MuseEQ" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D5553455100000000000018 /* Debug */,
+				4D5553455100000000000019 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
 	};
-	rootObject = 4D5553455100000000000002;
+	rootObject = 4D5553455100000000000002 /* Project object */;
 }
