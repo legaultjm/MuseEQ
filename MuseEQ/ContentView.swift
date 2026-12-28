@@ -2,19 +2,37 @@ import SwiftUI
 
 struct ContentView: View {
     @Bindable var model: RecorderModel
+    @Bindable var loop: LoopModel
+    @State private var selection: Recording.ID?
 
     var body: some View {
-        VStack(spacing: 0) {
-            recorder.padding(24)
-            Divider()
-            recordings
+        NavigationSplitView {
+            VStack(spacing: 0) {
+                recorder.padding(16)
+                Divider()
+                recordings
+            }
+            .navigationSplitViewColumnWidth(min: 280, ideal: 310, max: 400)
+        } detail: {
+            if let recording = loop.recording {
+                LoopView(model: loop, recording: recording, isRecording: model.isRecording)
+            } else {
+                ContentUnavailableView(
+                    "No Recording Selected", systemImage: "repeat",
+                    description: Text("Choose a recording to loop part of it and adjust its EQ."))
+            }
         }
-        .frame(minWidth: 620, minHeight: 460)
+        .frame(minWidth: 980, minHeight: 640)
+        .onAppear { selection = model.recordings.first?.id }
+        .onChange(of: selection) {
+            loop.open(model.recordings.first { $0.id == selection })
+        }
+        .onChange(of: model.recordings.first?.id) { _, newest in selection = newest }
     }
 
     private var recorder: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 20) {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 16) {
                 Button(action: model.toggleRecording) {
                     Label(
                         model.isRecording ? "Stop" : "Record",
@@ -28,12 +46,11 @@ struct ContentView: View {
                 .keyboardShortcut("r")
 
                 Text(Self.time(model.elapsed))
-                    .font(.system(size: 34, weight: .medium))
+                    .font(.system(size: 28, weight: .medium))
                     .monospacedDigit()
-
-                ProgressView(value: Self.meter(model.level))
-                    .accessibilityLabel("Sound level")
             }
+            ProgressView(value: Self.meter(model.level))
+                .accessibilityLabel("Sound level")
             Text(status).foregroundStyle(.secondary)
 
             if !model.exclusiveApps.isEmpty {
@@ -43,7 +60,7 @@ struct ContentView: View {
                 )
             }
             if let notice = model.notice {
-                HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading) {
                     Label(notice.text, systemImage: "info.circle")
                     if notice.offersPrivacySettings {
                         Link(
@@ -68,7 +85,7 @@ struct ContentView: View {
                 description: Text("Press Record, then play something in TIDAL or a browser."))
             .frame(maxHeight: .infinity)
         } else {
-            List(model.recordings) { recording in
+            List(model.recordings, selection: $selection) { recording in
                 HStack(spacing: 12) {
                     Button(
                         model.playing == recording ? "Stop" : "Play",
@@ -79,14 +96,14 @@ struct ContentView: View {
                     VStack(alignment: .leading) {
                         Text(recording.name)
                         Text(
-                            "\(Self.time(recording.duration)), \((recording.sampleRate / 1000).formatted()) kHz, \(recording.channels) channels, 32-bit float"
+                            "\(Self.time(recording.duration)), \((recording.sampleRate / 1000).formatted()) kHz"
                         )
                         .font(.callout).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Show in Finder") { model.reveal(recording) }
                 }
                 .padding(.vertical, 4)
+                .contextMenu { Button("Show in Finder") { model.reveal(recording) } }
             }
         }
     }
