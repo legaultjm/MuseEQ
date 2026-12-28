@@ -1,0 +1,219 @@
+<!doctype html><html><head><title>MuseEQ stand-outs</title><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#16181d}a:hover{color:#000}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #0B6BCB;outline-offset:2px}
+input[type=range]{accent-color:#16181d;margin:0;width:100%;height:24px}
+input[type=number]{width:100%;box-sizing:border-box;border:1px solid #8b8d92;border-radius:6px;padding:5px 7px;background:#fff}
+</style>
+</head><body><template id="T">
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; color: #16181d; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+
+<div style="height: 60px; display: grid; place-items: center; background: #ececec; color: #4a4d54; font-weight: 600">MuseEQ</div>
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 12px 24px">
+<h1 style="margin: 0; font-size: 19px; font-weight: 600">{{songName}}</h1>
+<label style="display: flex; align-items: center; gap: 8px; color: #5c5f66">Sample song<select value="{{song}}" onChange="{{setSong}}" style="color: #16181d; border: 1px solid #8b8d92; border-radius: 7px; padding: 7px 10px; background: #ffffff"><option value="jazz">Jazz with a singer</option><option value="techno">Techno</option></select></label>
+<span style="color: #5c5f66">{{songLen}}. Made-up data, no sound.</span>
+<div style="flex: 1 1 20px"></div>
+<label style="display: flex; align-items: center; gap: 8px; color: #5c5f66">EQ device
+<select value="{{device}}" onChange="{{setDevice}}" style="color: #16181d; border: 1px solid #8b8d92; border-radius: 7px; padding: 7px 10px; background: #ffffff"><option value="qx">FiiO QX13</option><option value="rme">RME ADI-2 Pro FS R</option><option value="any">Unlimited</option></select></label>
+<span style="color: {{budgetColor}}; min-width: 118px">{{budget}}</span>
+<button style="border: 1px solid #8b8d92; background: #ffffff; border-radius: 7px; padding: 7px 14px">Save</button>
+<button style="border: 1px solid #8b8d92; background: #ffffff; border-radius: 7px; padding: 7px 14px">Export</button>
+<button style="border: 0; background: #C62828; color: #ffffff; border-radius: 7px; padding: 8px 14px; font-weight: 500">New session</button>
+</header>
+
+<section aria-label="What stands out in this song" style="border-top: 1px solid #dcdcdc; padding: 12px 24px 14px">
+<div style="display: grid; grid-template-columns: minmax(200px, 330px) minmax(0, 1fr); align-items: center; column-gap: 16px; min-height: 36px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">What stands out</h2>
+<div style="display: flex; align-items: center; gap: 12px"><label for="start" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Loop start</label><input id="start" type="range" min="0" max="{{maxT}}" step="1" value="{{start}}" onChange="{{setStart}}"></div>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: minmax(200px, 330px) minmax(0, 1fr); column-gap: 16px; align-items: stretch; height: 42px">
+<div style="display: flex; align-items: center; border-radius: 8px; background: {{r.bg}}; color: {{r.fg}}">
+<sc-if value="{{r.canLove}}" hint-placeholder-val="{{true}}"><button onClick="{{r.love}}" aria-pressed="{{r.loved}}" aria-label="{{r.loveLabel}}" title="{{r.loveLabel}}" style="border: 0; background: none; width: 40px; height: 40px; padding: 0; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15.500L2.800 9.200a3.700 3.700 0 0 1 5.300-5.200L9 5l.9-1a3.700 3.700 0 0 1 5.300 5.200z" fill="{{r.heart}}" stroke="currentColor" stroke-width="1.4"></path></svg></button></sc-if>
+<button onClick="{{r.pick}}" aria-pressed="{{r.selected}}" style="flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 0 8px 0 {{r.lead}}; height: 40px; line-height: 1.25"><span style="display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span><span style="display: block; font-size: 13px; color: {{r.sub}}">{{r.meta}}</span></button>
+</div>
+<div style="position: relative; overflow: hidden">
+<div style="position: absolute; top: 0; bottom: 0; left: {{loopLeft}}; width: {{loopWidth}}; background: #e4e4e4"></div>
+<svg viewBox="0 0 444 46" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="{{r.path}}" fill="{{r.color}}" fill-opacity="{{r.op}}"></path></svg>
+<div style="position: absolute; top: 0; bottom: 0; left: {{headLeft}}; width: 2px; background: #16181d"></div>
+</div>
+</div>
+</sc-for>
+</section>
+
+<section aria-label="What you hear" style="background: #16181d; color: #ffffff; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
+<button onClick="{{togglePlay}}" style="border: 0; background: #ffffff; color: #16181d; border-radius: 22px; height: 44px; min-width: 116px; padding: 0 20px; font-weight: 600">{{playLabel}}</button>
+<button onClick="{{markMoment}}" style="border: 1px solid #ffffff; background: transparent; color: #ffffff; border-radius: 22px; height: 44px; padding: 0 18px; font-weight: 500">I love this moment</button>
+<div style="display: flex; align-items: center; gap: 10px"><label for="len" style="white-space: nowrap; color: #c4c6ca">Loop {{len}} s</label><input id="len" type="range" min="10" max="30" step="1" value="{{len}}" onChange="{{setLen}}" style="width: 90px; accent-color: #ffffff"></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="color: #c4c6ca">Listen to</span>
+<div role="group" aria-label="Listen to" style="display: flex; border: 1px solid #6d7078; border-radius: 9px; padding: 3px; gap: 3px">
+<sc-for list="{{listens}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="border: 0; border-radius: 6px; height: 36px; padding: 0 16px; font-weight: 500; background: {{o.bg}}; color: {{o.fg}}">{{o.name}}</button></sc-for>
+</div></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="color: #c4c6ca">through</span>
+<div role="group" aria-label="EQ choice" style="display: flex; border: 1px solid #6d7078; border-radius: 9px; padding: 3px; gap: 3px">
+<sc-for list="{{curves}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="border: 0; border-radius: 6px; height: 36px; padding: 0 16px; font-weight: 500; background: {{o.bg}}; color: {{o.fg}}">{{o.name}}</button></sc-for>
+</div></div>
+<p aria-live="polite" style="margin: 0; flex: 1 1 190px; color: #e3e4e6">{{hearing}}</p>
+</section>
+
+<main style="flex: 1; display: flex; flex-wrap: wrap">
+<section aria-label="Selected stand-out" style="flex: 1 1 400px; min-width: 0; box-sizing: border-box; border-right: 1px solid #dcdcdc; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 25px; line-height: 1.12; font-weight: 600; color: {{color}}; text-wrap: balance">{{title}}</h2>
+<p style="margin: 0; font-size: 15px"><strong style="font-weight: 600">Why it grabs you.</strong> {{why}}</p>
+<sc-if value="{{hasWay}}" hint-placeholder-val="{{true}}"><p style="margin: 0; font-size: 15px"><strong style="font-weight: 600">What gets in its way.</strong> {{way}}</p></sc-if>
+<div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #dcdcdc; padding-top: 12px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">{{tryTitle}}</h3><sc-if value="{{hasMoves}}" hint-placeholder-val="{{true}}"><button onClick="{{togglePrecise}}" aria-pressed="{{precise}}" style="border: 1px solid #8b8d92; background: #ffffff; border-radius: 7px; padding: 5px 12px">{{preciseLabel}}</button></sc-if></div>
+<sc-for list="{{bands}}" as="b" hint-placeholder-count="3">
+<div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 500">{{b.name}}</span><span style="white-space: nowrap; color: #4a4d54">{{b.gain}}</span></div>
+<input type="range" min="{{b.min}}" max="6" step="0.5" value="{{b.amt}}" onChange="{{b.setAmt}}" aria-label="{{b.name}}">
+<sc-if value="{{precise}}" hint-placeholder-val="{{false}}"><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; font-size: 13px; color: #4a4d54">
+<label>Frequency, Hz<input type="number" min="20" max="20000" value="{{b.f}}" onChange="{{b.setF}}"></label>
+<label>Gain, dB<input type="number" min="-6" max="6" step="0.5" value="{{b.g}}" onChange="{{b.setG}}"></label>
+<label>Q (width)<input type="number" min="0.3" max="8" step="0.1" value="{{b.q}}" onChange="{{b.setQ}}"></label>
+</div></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{hasMoves}}" hint-placeholder-val="{{true}}"><div style="display: flex; gap: 8px; margin-top: auto"><button onClick="{{resetOne}}" style="border: 1px solid #8b8d92; background: #ffffff; border-radius: 7px; padding: 8px 14px">Reset these</button><button onClick="{{resetAll}}" style="border: 1px solid #8b8d92; background: #ffffff; border-radius: 7px; padding: 8px 14px">Reset whole song</button></div></sc-if>
+</section>
+
+<section aria-label="Why it works" style="flex: 999 1 600px; min-width: 0; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<div aria-live="polite" style="background: #f0f0f0; border-radius: 10px; padding: 14px 16px; font-size: 15px"><strong style="font-weight: 600">{{lessonTitle}}</strong> {{lesson}} <span>{{effects}}</span>
+<sc-if value="{{hasConflict}}" hint-placeholder-val="{{false}}"><p style="margin: 8px 0 0; color: #7a3e00; font-weight: 500">{{conflict}}</p></sc-if></div>
+<div style="position: relative; flex: 1; min-height: 270px">
+<sc-for list="{{regions}}" as="g" hint-placeholder-count="6"><div style="position: absolute; top: 0; bottom: 24px; left: {{g.left}}; width: {{g.width}}; box-sizing: border-box; border-left: 1px solid #e6e6e6; padding: 2px 0 0 8px; color: #5c5f66; font-size: 13px; overflow: hidden">{{g.name}}</div></sc-for>
+<svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="{{curveLabel}}" style="position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 24px)">
+<path d="{{energyWay}}" fill="#16181d" fill-opacity=".13"></path>
+<path d="{{energySel}}" fill="{{color}}" fill-opacity=".26"></path>
+<path d="M0 135H1000" stroke="#6d7078" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></path>
+<path d="{{ghostA}}" fill="none" stroke="#16181d" stroke-opacity=".4" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
+<path d="{{ghostB}}" fill="none" stroke="{{color}}" stroke-opacity=".5" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
+<path d="{{mainPath}}" fill="none" stroke="{{mainColor}}" stroke-width="3.5" vector-effect="non-scaling-stroke"></path>
+</svg>
+<sc-for list="{{shapes}}" as="h" hint-placeholder-count="2"><span style="position: absolute; left: {{h.x}}; bottom: {{h.bottom}}; transform: translateX(-50%); white-space: nowrap; font-size: 13px; font-weight: 600; color: {{h.color}}">{{h.name}}</span></sc-for>
+<sc-for list="{{nodes}}" as="n" hint-placeholder-count="2"><div style="position: absolute; left: {{n.x}}; top: calc((100% - 24px) * {{n.y}}); width: 14px; height: 14px; margin: -9px 0 0 -9px; border-radius: 50%; background: #ffffff; border: 3px solid {{color}}"></div><div style="position: absolute; left: {{n.x}}; top: calc((100% - 24px) * {{n.y}} + {{n.off}}); transform: translateX(-50%); white-space: nowrap; background: #ffffff; border-radius: 4px; padding: 0 5px; font-size: 13px; font-weight: 600; color: {{color}}">{{n.text}}</div></sc-for>
+<span style="position: absolute; right: 4px; top: calc((100% - 24px) * .45 - 20px); font-size: 13px; color: #5c5f66">0 dB</span>
+<sc-for list="{{ticks}}" as="t" hint-placeholder-count="6"><span style="position: absolute; bottom: 0; left: {{t.left}}; transform: translateX(-50%); font-size: 13px; color: #5c5f66">{{t.name}}</span></sc-for>
+</div>
+</section>
+</main>
+</div>
+</template><div id="R"></div><script>class DCLogic{setState(p){this.state={...this.state,...(typeof p=="function"?p(this.state):p)};draw()}}
+
+const SONGS={
+jazz:{name:'Late Train Home',LEN:222,first:'voice',loved:{kick:true},seed:[['voice',0,2.5],['voice',2,-2],['kick',0,2.5]],own:{voice:'the voice',kick:'the kick',sax:'the sax',bass:'the bass'},
+inst:[['the voice',[[300,.7],[3100,.8],[9000,.5]]],['the kick',[[54,.42]]],['the snare',[[220,.5],[4500,.7]]],['the cymbals',[[7500,.8]]],['the bass',[[95,.65],[800,.5]]],['the guitar',[[320,.7],[2500,.8]]],['the piano',[[420,1],[2200,.9]]],['the sax',[[620,.7],[1700,.65]]]],
+items:[
+{id:'voice',short:'Voice',src:'Female voice',color:'#B4236A',name:'Her voice, close and breathy',at:[48,80],on:[[14,40],[48,80],[112,128],[182,214]],why:'You can hear the air in her voice between the words, as if she were right next to you. Little else plays that high.',way:'The piano thickens underneath her in the verse and makes her sound further away.',mask:['Piano',[[380,.75]]],en:[[3100,.75],[9000,.6]],
+moves:[['Bring her closer',3100,1.1,1,'This lifts 3.1 kHz, where her consonants are. Hearing them clearly makes a voice sound nearer.'],['Let the breath through',9500,.8,1,'This lifts the air around 9.5 kHz. In this verse, that is almost entirely her breath.'],['Move the piano out of her way',380,1.2,-1,'This lowers 380 Hz, where the piano is thick and she has little to lose. She comes forward without being made louder.']]},
+{id:'kick',short:'Kick',src:'Bass drum',color:'#C2410C',name:'The kick\u2019s deep, short thump',at:[24,44],on:[[20,86],[96,130],[182,216]],why:'Each hit lands in a small gap, starts fast and stops fast. You feel it more than you hear it.',way:'The upright bass rings just above it and blurs the end of each hit.',mask:['Bass',[[115,.5]]],en:[[54,.42],[3400,.5]],
+moves:[['Let it hit harder',54,1.3,1,'This lifts 54 Hz, the note this kick drum is tuned to. That is the part you feel in your chest.'],['Tighten it up',115,1.4,-1,'This lowers 115 Hz, where the bass rings into the kick. Less overlap makes every hit sound shorter.'],['Sharpen the tap',3400,1.6,1,'This lifts 3.4 kHz, the sound of the beater touching the skin. It tells your ear exactly when the hit starts.']]},
+{id:'sax',short:'Sax',src:'Tenor saxophone',color:'#8A5A00',name:'The sax solo that takes over',at:[130,154],on:[[130,166]],why:'It enters just as the voice drops out, and the player pushes until the tone starts to growl.',way:'The cymbals get busier behind the solo and cover the edge of the reed.',mask:['Cymbals',[[7200,.7]]],en:[[620,.7],[1700,.65]],
+moves:[['Bring out the growl',620,1.1,1,'This lifts 620 Hz, the throat of this sax. The roughness you like sits right on top of it.'],['Let it sing',1700,1.2,1,'This lifts 1.7 kHz, where the ear follows a melody most easily.'],['Calm the cymbals behind it',7200,1,-1,'This lowers 7.2 kHz, where the cymbals are loud and the sax has very little.']]},
+{id:'bass',short:'Bass',src:'Upright bass',color:'#6D3FC0',name:'The bass line walking down',at:[84,106],on:[[20,46],[84,110],[166,190]],why:'It steps down one note at a time while everything else holds still, so your ear follows it.',way:'Low guitar notes sit on top of the upper half of the bass.',mask:['Guitar',[[260,.6]]],en:[[95,.65],[800,.5]],
+moves:[['Make it rounder',95,1,1,'This lifts 95 Hz, the body of the lowest notes in the line.'],['Hear the fingers',800,1.3,1,'This lifts 800 Hz, the sound of fingers on the strings. It helps you follow each note.']]},
+{id:'stop',short:'Pause',src:'Everyone',color:'#0F766E',name:'The silence before the last chorus',at:[172,188],on:[[176,182]],why:'Everything stops for two beats. The chorus feels bigger because of the gap, not because it is louder.',way:'',mask:null,en:[],moves:[]},
+{id:'whole',short:'Whole song',src:'Overall mood',color:'#16181d',name:'The whole song',at:[48,68],on:[[0,222]],why:'These set the overall mood and move everything at once, so small changes go a long way.',way:'',mask:null,en:[],
+moves:[['Leaner to warmer',150,.7,1,'This tilts everything below about 150 Hz.','lo'],['Darker to brighter',7000,.7,1,'This tilts everything above about 7 kHz.','hi']]}
+]},
+techno:{name:'Concrete Hour',LEN:372,first:'lock',loved:{acid:true},seed:[['lock',0,2],['lock',1,-2.5],['acid',0,2]],own:{lock:'the kick, the sub bass',acid:'the acid line',hat:'the hi-hats',haze:'the haze'},
+inst:[['the kick',[[48,.4]]],['the sub bass',[[92,.45]]],['the clap',[[2600,.6]]],['the hi-hats',[[8800,.7]]],['the acid line',[[1300,.8],[3800,.7]]],['the haze',[[2500,.9],[7000,.7]]]],
+items:[
+{id:'lock',short:'Groove',src:'Kick and sub bass',color:'#C2410C',name:'The kick and bass locked together',at:[60,84],on:[[16,196],[236,350]],why:'They never land at the same instant. The bass answers in the gap after each kick, and that push and pull is what makes you move.',way:'The rumble behind the kick spills into the gap and softens the bounce.',mask:['Rumble',[[170,.5]]],en:[[48,.4],[92,.45]],
+moves:[['Let the kick hit harder',48,1.4,1,'This lifts 48 Hz, the note this kick settles on. On speakers with little deep bass you may not hear it at all.'],['Clear the gap between kicks',170,1.3,-1,'This lowers 170 Hz, where the rumble hangs over. A cleaner gap makes the groove feel tighter without adding any bass.'],['Hear the bass answer',92,1.8,1,'This lifts 92 Hz, just above the kick, so you can tell the two apart.']]},
+{id:'acid',short:'Acid line',src:'Synth',color:'#0B6BCB',name:'The acid line slowly opening',at:[128,156],on:[[108,200]],why:'Its filter opens a little more every few bars. It keeps getting brighter, so your ear keeps waiting for what comes next.',way:'The hi-hats cover the top of the sound just as it opens up.',mask:['Hi-hats',[[9500,.6]]],en:[[1300,.8],[3800,.7]],
+moves:[['More squelch',1300,1.4,1,'This lifts 1.3 kHz, where this line resonates before the filter opens.'],['Let it open wider',3800,1,1,'This lifts 3.8 kHz. The line only reaches there late in the build, so the opening feels bigger.'],['Calm the hats around it',9500,1,-1,'This lowers 9.5 kHz, where the hats are busiest and the synth has little.']]},
+{id:'hat',short:'Hi-hat',src:'Open hi-hat',color:'#8A5A00',name:'The off-beat hat that lifts it',at:[92,112],on:[[88,200],[252,350]],why:'It lands exactly halfway between the kicks. The track feels faster when it enters, although the tempo has not changed.',way:'The clap is sharp in nearly the same range.',mask:['Clap',[[2600,.6]]],en:[[8500,.65]],
+moves:[['Give it more lift',8500,1,1,'This lifts 8.5 kHz, the open, airy part of this hat.'],['Take the sting out',5600,1.8,-1,'This lowers 5.6 kHz, where hats turn harsh at high volume. You can listen longer without getting tired.']]},
+{id:'drop',short:'Drop',src:'Everything',color:'#B4236A',name:'The drop after the long build',at:[226,248],on:[[200,250]],why:'The low end disappears for the whole build. When it comes back, your body notices the bass it was missing.',way:'',mask:null,en:[[58,.7]],
+moves:[['Give the return more weight',58,1,1,'This lifts 58 Hz. Keep it small: the drop works by contrast, and EQ lifts the bass everywhere, not only here.']]},
+{id:'haze',short:'Haze',src:'Synth texture',color:'#0F766E',name:'The cold, metallic haze',at:[196,220],on:[[0,60],[190,240]],why:'It has no melody and no beat. It gives the track a sense of space, like an empty room around you.',way:'Low synth notes muddy the bottom of it.',mask:['Low synth',[[310,.6]]],en:[[2500,.9],[7000,.7]],
+moves:[['Bring the room closer',2500,.9,1,'This lifts 2.5 kHz, where the metallic edge is.'],['Clear the mud below it',310,1.1,-1,'This lowers 310 Hz, where low synth notes build up. The space sounds larger with less in it.']]},
+{id:'whole',short:'Whole song',src:'Overall mood',color:'#16181d',name:'The whole song',at:[60,80],on:[[0,372]],why:'These set the overall mood and move everything at once, so small changes go a long way.',way:'',mask:null,en:[],
+moves:[['Leaner to warmer',150,.7,1,'This tilts everything below about 150 Hz.','lo'],['Darker to brighter',7000,.7,1,'This tilts everything above about 7 kHz.','hi']]}
+]}
+};
+let LEN,S,IN,OWN,P;
+const X=f=>Math.log10(f/20)/3*1000,F=x=>20*Math.pow(10,x*3/1000);
+const E=(en,f)=>en.length?Math.max(...en.map(([c,w])=>Math.exp(-Math.pow(Math.log2(f/c)/w,2)/2))):0;
+const fs=48000;
+function band(b,f){
+if(!b.g)return 0;
+if(b.t==='lo')return b.g/(1+Math.pow(f/b.f,2));
+if(b.t==='hi')return b.g/(1+Math.pow(b.f/f,2));
+const A=Math.pow(10,b.g/40),w0=2*Math.PI*b.f/fs,al=Math.sin(w0)/(2*b.q),c=-2*Math.cos(w0),w=2*Math.PI*f/fs;
+const m=(p,q,r)=>{const re=p+q*Math.cos(w)+r*Math.cos(2*w),im=q*Math.sin(w)+r*Math.sin(2*w);return re*re+im*im};
+return 10*Math.log10(m(1+al*A,c,1-al*A)/m(1+al/A,c,1-al/A));
+}
+const sum=(bs,f)=>bs.reduce((t,b)=>t+band(b,f),0);
+const Y=d=>135-d*16;
+const line=fn=>{let p='';for(let x=0;x<=1000;x+=8)p+=(x?'L':'M')+x+' '+fn(F(x)).toFixed(1);return p};
+function load(id){const g=SONGS[id];LEN=g.LEN;S=g.items;IN=g.inst;OWN=g.own;P={};S.forEach((s,i)=>{let p='M0 43';for(let t=0;t<=LEN;t+=.75){let v=0;s.on.forEach(([a,b])=>{if(t>=a&&t<=b)v=Math.min(1,(t-a)/2.5+.15,(b-t)/2.5+.15)});if(t>=s.at[0]&&t<=s.at[1])v*=1;else v*=.6;v*=.74+.26*Math.sin(t*((s.id==='kick'||s.id==='lock')?4.2:1.7)+i);p+='L'+(t*444/LEN).toFixed(1)+' '+(43-38*v).toFixed(1)}P[s.id]=p+'L444 43Z'})}
+const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const db=v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(1)+' dB';
+const fresh=()=>Object.fromEntries(S.map(s=>[s.id,s.moves.map(([name,f,q,s1,teach,t])=>({name,f,q,s:s1,teach,t,g:0}))]));
+const begin=id=>{load(id);const g=SONGS[id],b=fresh();g.seed.forEach(([k,i,v])=>b[k][i].g=v);const it=S.find(i=>i.id===g.first);return {song:id,sel:g.first,loved:g.loved,marks:[],bands:b,last:g.seed[1][1],start:it.at[0],head:it.at[0]+6,len:Math.max(10,Math.min(30,it.at[1]-it.at[0]))}};
+class Component extends DCLogic {
+state={...begin('jazz'),listen:'all',curve:'full',play:false,precise:false,device:'qx'};
+componentWillUnmount(){clearInterval(this.timer)}
+setBand(i,k,v){if(!isFinite(v))return;this.setState(s=>({last:i,bands:{...s.bands,[s.sel]:s.bands[s.sel].map((b,j)=>j===i?{...b,[k]:v}:b)}}))}
+renderVals(){
+const s=this.state;load(s.song);const items=S.concat(s.marks),sel=items.find(i=>i.id===s.sel),mine=s.bands[s.sel]||[],mark=!!sel.mark,noSolo=mark||s.sel==='whole'||s.sel==='stop';
+const listen=noSolo?'all':s.listen,color=sel.color,all=Object.values(s.bands).flat(),others=Object.entries(s.bands).filter(([k])=>k!==s.sel).flatMap(([,b])=>b);
+const curve=!mine.length&&s.curve==='source'?'full':s.curve;
+const order=i=>i.id==='whole'?3:i.mark?0:s.loved[i.id]?1:2;
+const rows=items.map((r,i)=>[r,i]).sort((a,b)=>order(a[0])-order(b[0])||a[1]-b[1]).map(([r])=>{
+const on=r.id===s.sel,loved=r.mark||!!s.loved[r.id],n=(s.bands[r.id]||[]).filter(b=>b.g).length;
+return {name:r.name,meta:r.id==='whole'?r.src+(n?', adjusted':''):r.src+', '+time(r.at[0])+(n?', adjusted':''),selected:on,loved,canLove:r.id!=='whole',lead:r.id==='whole'?'40px':'0px',loveLabel:(loved?'Remove from loved: ':'Mark as loved: ')+r.name,
+love:()=>r.mark?this.setState({marks:s.marks.filter(m=>m.id!==r.id),sel:on?SONGS[s.song].first:s.sel}):this.setState({loved:{...s.loved,[r.id]:!loved}}),
+pick:()=>{const len=Math.max(10,Math.min(30,r.at[1]-r.at[0]));this.setState({sel:r.id,start:r.at[0],head:r.at[0],len,last:0})},
+bg:on?r.color:'#ffffff',fg:on?'#ffffff':'#16181d',sub:on?'#ffffff':'#5c5f66',heart:loved?'currentColor':'none',path:P[r.id]||((x=>'M'+x+' 43L'+(x+8)+' 6L'+(x+16)+' 43Z')(r.at[0]*444/LEN)),color:r.color,op:on?.95:.5};
+});
+const seg=on=>({on,bg:on?'#ffffff':'transparent',fg:on?'#16181d':'#ffffff'});
+const listens=(noSolo?[]:[{name:sel.short+' only',...seg(listen==='one'),pick:()=>this.setState({listen:'one'})}]).concat({name:'All',...seg(listen==='all'),pick:()=>this.setState({listen:'all'})});
+const curves=[['none','No curve']].concat(mine.length?[['source',sel.short+' curve']]:[],[['full','Full curve']]).map(([k,name])=>({name,...seg(curve===k),pick:()=>this.setState({curve:k})}));
+const low=sel.short.toLowerCase(),what=listen==='one'?'the '+low+' on its own':'the song';
+const hearing=curve==='none'?(listen==='one'?'The '+low+' on its own, untouched.':'The original recording, untouched.'):curve==='source'?'Only these changes, applied to '+what+'.':listen==='one'?'The '+low+' with every change you have made.':'The song with every change, as your device will play it.';
+const src=f=>Y(sum(mine,f)),full=f=>Y(sum(all,f)),drawn=curve==='source'?mine:curve==='full'?all:[];
+const nodes=mine.filter(b=>b.g&&!b.t).map(b=>{const d=sum(drawn,b.f);return {x:Math.max(9,Math.min(88,X(b.f)/10))+'%',y:(Y(d)/300).toFixed(3),off:b.g>0?'-34px':'12px',text:b.name}});
+const last=mine[s.last]&&mine[s.last].g?mine[s.last]:mine.find(b=>b.g);
+let effects='';
+if(last&&!last.t){const hit=IN.filter(([n,en])=>!(OWN[s.sel]||'').includes(n)&&!(last.g<0&&sel.mask&&n==='the '+sel.mask[0].toLowerCase())&&E(en,last.f)>.5).map(([n])=>n);const list=hit.length>1?hit.slice(0,-1).join(', ')+' and '+hit[hit.length-1]:hit[0];
+effects=hit.length?'It also '+(last.g>0?'lifts ':'lowers ')+list+', all the way through the song.':'Little else plays there, so the rest of the song barely changes.'}
+let conflict='';mine.forEach(b=>{if(!b.g||conflict)return;const o=sum(others,b.f);if(o*b.g<0&&Math.abs(o)>=.5){let who='',m=0;Object.entries(s.bands).forEach(([k,v])=>{if(k===s.sel)return;const q=sum(v,b.f);if(q*b.g<0&&Math.abs(q)>m){m=Math.abs(q);who=S.find(z=>z.id===k).short}});conflict='Your '+who.toLowerCase()+' changes cancel '+Math.min(Math.abs(o),Math.abs(b.g)).toFixed(1)+' dB of \u201C'+b.name+'\u201D.'}});
+const used=all.filter(b=>b.g&&!b.t).length,cap={qx:8,rme:5}[s.device];
+const area=en=>en.length?line(f=>300-118*E(en,f))+'L1000 300L0 300Z':'';
+const shapes=[];if(sel.en.length)shapes.push({name:sel.short,x:X(sel.en[0][0])/10+'%',bottom:'34px',color});if(sel.mask)shapes.push({name:sel.mask[0],x:X(sel.mask[1][0][0])/10+'%',bottom:'34px',color:'#33363c'});
+return {rows,listens,curves,hearing,color,nodes,shapes,effects,conflict,hasConflict:!!conflict,title:sel.name,why:sel.why,way:sel.way,hasWay:!!sel.way,hasMoves:mine.length>0,
+tryTitle:mine.length?(s.sel==='whole'?'Set the mood':'Bring it out'):mark?'What happens next':'Leave this one alone',
+lessonTitle:last?'What you did.':mine.length?'Try a slider.':mark?'Your moment is saved.':'EQ can\u2019t help here.',
+lesson:last?last.teach:mine.length?'The shaded shapes show where this sound lives and what covers it.':mark?'In the finished app, MuseEQ would listen to this moment and work out what makes it stand out.':'The pleasure is in the timing, not the tone. Knowing that is part of learning to listen.',
+song:s.song,songName:SONGS[s.song].name,songLen:time(LEN),maxT:LEN,setSong:e=>{const v=e.target.value;clearInterval(this.timer);this.setState({...begin(v),play:false})},device:s.device,setDevice:e=>this.setState({device:e.target.value}),budget:cap?used+' of '+cap+' bands used'+(used>cap?', will be simplified':''):used+' bands used',budgetColor:cap&&used>cap?'#B3261E':'#5c5f66',
+len:s.len,setLen:e=>{const len=+e.target.value;this.setState(p=>{const start=Math.min(p.start,LEN-len);return {len,start,head:start}})},start:s.start,setStart:e=>{const v=Math.min(+e.target.value,LEN-s.len);this.setState({start:v,head:v})},
+loopLeft:s.start/LEN*100+'%',loopWidth:s.len/LEN*100+'%',headLeft:s.head/LEN*100+'%',
+markMoment:()=>{const at=Math.floor(s.head),id='mark'+at;if(s.marks.some(m=>m.id===id))return this.setState({sel:id});this.setState({sel:id,marks:s.marks.concat({id,mark:true,short:'Moment',src:'Marked by you',color:'#0B6BCB',name:'Your moment at '+time(at),at:[Math.min(at,LEN-20),Math.min(at,LEN-20)+20],why:'You marked this one yourself, so it goes to the top of the list.',way:'',mask:null,en:[]})})},
+playLabel:s.play?'Pause':'Play loop',togglePlay:()=>{clearInterval(this.timer);if(!s.play)this.timer=setInterval(()=>this.setState(p=>{const h=p.head+.25;return {head:h>=p.start+p.len?p.start:h}}),250);this.setState({play:!s.play})},
+regions:[['Rumble',20,60],['Bass',60,200],['Warmth',200,500],['Body',500,2000],['Presence',2000,6000],['Air',6000,20000]].map(([name,a,b])=>({name,left:X(a)/10+'%',width:(X(b)-X(a))/10+'%'})),
+ticks:[[50,'50 Hz'],[100,'100'],[500,'500'],[1000,'1 kHz'],[5000,'5'],[10000,'10']].map(([f,name])=>({name,left:X(f)/10+'%'})),
+curveLabel:'EQ curve compared with flat. '+hearing,energySel:area(sel.en),energyWay:sel.mask?area(sel.mask[1]):'',
+ghostA:curve==='full'?'':line(full),ghostB:curve==='source'||!mine.length?'':line(src),mainPath:curve==='none'?'M0 135H1000':line(curve==='source'?src:full),mainColor:curve==='source'?color:'#16181d',
+precise:s.precise,preciseLabel:s.precise?'Hide precise values':'Precise values',togglePrecise:()=>this.setState({precise:!s.precise}),
+bands:mine.map((b,i)=>({...b,min:b.t?-6:0,amt:b.g*b.s,gain:b.g?db(b.g):'Off',setAmt:e=>this.setBand(i,'g',+e.target.value*b.s||0),setG:e=>this.setBand(i,'g',Math.max(-6,Math.min(6,+e.target.value))),setF:e=>+e.target.value>=20&&this.setBand(i,'f',Math.min(20000,+e.target.value)),setQ:e=>+e.target.value>=.3&&this.setBand(i,'q',Math.min(8,+e.target.value))})),
+resetOne:()=>this.setState({bands:{...s.bands,[s.sel]:fresh()[s.sel]}}),resetAll:()=>this.setState({bands:fresh()})};
+}
+}
+
+const get=(p,x)=>p==='true'?true:p==='false'?false:p.split('.').reduce((o,k)=>o?.[k],x);
+const NS=new Set();
+function walk(n,x,out){for(const c of n.childNodes){if(c.nodeType==3){out.append(c.data.replace(/{{\s*(.*?)\s*}}/g,(_,p)=>get(p,x)??''));continue}if(c.nodeType!=1)continue;
+const tag=c.localName;const h=a=>get(c.getAttribute(a).replace(/[{} ]/g,''),x);
+if(tag=='sc-for'){for(const i of h('list'))walk(c,{...x,[c.getAttribute('as')]:i},out);continue}
+if(tag=='sc-if'){if(h('value'))walk(c,x,out);continue}
+const e=c.cloneNode(false);let val;for(const a of [...e.attributes]){const w=a.value.match(/^{{\s*(.*?)\s*}}$/);if(w){const v=get(w[1],x);if(a.name.startsWith('on')){e.removeAttribute(a.name);e.addEventListener(a.name=='onchange'?'input':a.name.slice(2),v)}else{if(a.name=='value')val=v;e.setAttribute(a.name,v)}}else if(a.value.includes('{{'))e.setAttribute(a.name,a.value.replace(/{{\s*(.*?)\s*}}/g,(_,p)=>{const v=get(p,x);if(v===undefined)console.error('missing '+p);return v}))}
+walk(c,x,e);if(val!==undefined)e.value=val;out.append(e)}}
+const app=new Component();function draw(){const R=document.getElementById('R'),d=document.createElement('div');walk(document.getElementById('T').content,app.renderVals(),d);R.replaceChildren(d)}draw();
+</script></body></html>
