@@ -1,10 +1,12 @@
 # MuseEQ
 
-A native macOS app for source-aware EQ: record what your Mac is playing, identify the instruments and vocals, and adjust them in an A/B loop.
+A native macOS app that finds what stands out in a song, helps you bring it out with EQ, and teaches you why it works.
 
 **Status:** project skeleton. The app opens an empty window; no features are built yet.
 
-The full specification is in [docs/Requirements.md](docs/Requirements.md), written under the earlier name "SourceEQ".
+The full specification is in [docs/Requirements.md](docs/Requirements.md).
+
+The clickable design is [design/standouts-main-screen.html](design/standouts-main-screen.html). Download it and open it in a browser.
 
 ## Requirements
 
