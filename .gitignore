@@ -1,0 +1,11 @@
+.DS_Store
+.claude/
+build/
+DerivedData/
+.build/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+
+# Model weights are downloaded, not committed
+*.safetensors
