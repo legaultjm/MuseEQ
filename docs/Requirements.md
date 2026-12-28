@@ -25,7 +25,7 @@ The system is designed for an M5 Max (128 GB) but should run well on other Apple
 ## 2. Audio Capture and Session Recording
 
 ### Capture
-- Use Core Audio Process Tap API (`AudioHardwareCreateProcessTap`) for driverless interception of system audio output on macOS 14.2+.
+- Use Core Audio Process Tap API (`AudioHardwareCreateProcessTap`) for driverless interception of system audio output. The app needs macOS 15 or later, for running the separation model.
 - Requires the user to allow System Audio Recording in macOS. The app must declare `NSAudioCaptureUsageDescription`, and must explain what to do if permission is refused.
 - Capture the output device's own stream, not a global stereo mix. In testing on macOS 27.3, the global mix was resampled even at matching sample rates, while the device stream was identical to what was played.
 - Exclude MuseEQ's own output from the capture, so loop playback is never recorded into a session.
@@ -66,6 +66,18 @@ Stand-outs are found from measurable cues, such as:
 
 Stand-outs must work for any style of music, including techno and other electronic music with no singer or acoustic instruments. There, typical stand-outs are the groove between kick and bass, an evolving synth line, a build and drop, or a texture. Every explanation must rest on something measured in the recording. The app does not state a reason it cannot support. Some stand-outs come from timing or silence and cannot be improved with EQ; the app says so rather than inventing an adjustment.
 
+**Leads first.** Separation finds every sound it can, including minor ones the listener would never name, such as a faint cello or organ. The app shows up to four sounds that lead the song and keeps the rest under "More sounds". Loudness alone does not decide this: in one trial recording the leads were the vocals, piano and kick, although the bass was louder than both the piano and the kick.
+
+**Drums are one lead that opens into its parts.** The listener tends to hear the kit as one groove, so kick, snare, toms, hi-hat and percussion share one entry named after the part that leads it, such as "drums, led by the kick". Each part can still be chosen on its own.
+
+**Voices work the same way.** The lead and backing voices share one "Vocals" entry that opens into both.
+
+**First version in the app**: sounds are ranked by the middle of their average level and their punch, and a lead must come within 12 dB of the most prominent one. The other cues above are not used yet.
+
+**Punch counts, even when covered.** A kick is felt although the bass hides much of it, so the ranking includes how strong a sound is at its loudest moments, not only what stays audible.
+
+First check, on nine clips labelled by one listener: with the drums as one lead, the top four held 26 of the 27 leads the listener chose, plus 3 they did not. Ranking by average loudness alone did equally well at four leads (26, plus 3), and slightly worse at three (21 and 2 wrong, against 23 and none wrong). So the grouping is what helped, and the hearing-based score is not yet proven better. Both must be compared on new recordings, especially busy songs and techno.
+
 These cues predict what draws attention, not what a given person enjoys. The user can therefore mark a moment they love while listening, dismiss a suggestion, and rename any stand-out. The user's own marks rank first.
 
 ### Sources to Identify
@@ -85,10 +97,11 @@ Sources support the stand-outs and can be browsed when wanted. The source list i
 
 ### Models
 - The separation layer must be modular / swappable, and may combine models.
-- **Candidate for the main groups**: DeFormer (Meta, CC BY-NC 4.0). 12 stems, including separate acoustic guitar, electric guitar and wind.
-- **Candidate for horns and drum parts**: MVSep Mega 53 Stems (BS-RoFormer). Includes kick, snare, toms, hi-hat, double bass, brass, trumpet, trombone and saxophone. It has no cymbals or male/female stems. The license of the weights is to be confirmed.
+- **Chosen: MVSep Mega 53 Stems** (BS-RoFormer), after a listening trial on nine of the user's recordings (December 2026). It found more separate sounds, including kick, snare, toms and hi-hat, and took about 12 seconds for 24 seconds of music. It has no cymbals or male/female stems. The release states no license for the weights, so this must be settled before the app is ever shared or sold.
+- **Not chosen: DeFormer-M** (Meta, CC BY-NC 4.0). Slightly better sound on one recording, but only 12 stems and about 58 seconds for the same music.
+- **One sound, one name**: MVSep Mega often returns one sound under several names (a saxophone also as clarinet and harmonica, a bass also as double bass). The app merges these before showing them, using the fullest track and the most likely name. Its lead vocal stem can come out louder than in the song, so the full vocal stem is used where possible. Merging could also hide two real instruments of the same family playing together, which is still to be tested.
 - **Fallback**: HTDemucs 6-stem (`htdemucs_6s`), the original starting point.
-- The choice is made by listening to the candidates on the user's own tracks: a jazz track with horns, a track with both acoustic and electric guitar, a male/female duet, and a techno track.
+- Still to be tried: a techno track, a male/female duet, and two wind instruments playing together.
 - Known limits: electronic sounds are the hardest to divide, since available models offer broad synth or keys stems rather than separate lines and textures. Published scores for guitars and wind are much lower than for drums and bass, so more bleed is expected. No reliable male/female separation model has been found.
 
 ### Analysis Behavior
@@ -101,11 +114,14 @@ Sources support the stand-outs and can be browsed when wanted. The source list i
 
 ### Performance Expectation (M5 Max 128 GB)
 
-These targets were written for HTDemucs 6-stem. They are unverified for the newer candidates, which may be slower, and must be measured before being relied on.
+The app runs MVSep Mega itself, with Apple's MPSGraph in half precision. Its output matches the original PyTorch version to at least 50 dB below each sound. Measured on nine recordings:
 
-- 10–30 second segments: well under 1 second once model is warm.
-- Full 5-minute session: a few seconds.
-- Compute and memory are not limiting factors.
+- 20 seconds of music: 0.7 seconds of model time. PyTorch needed 2.3.
+- A 2-minute song, including saving every sound: about 15 to 19 seconds. A 5-minute song is expected to take under a minute, which has not been measured.
+- About 5 GB of memory for a 2-minute song. Recordings over 20 minutes are refused.
+- Saved sounds take roughly 30 to 220 MB per recording, lossless and lined up with it sample for sample.
+- The original target of a few seconds per session is not met.
+- Leads are found automatically when recording stops. Analyzing while recording is still to come.
 
 ## 4. Interactive EQ Workflow and A/B Looping
 
@@ -236,7 +252,7 @@ Required but not yet designed:
 
 - Native macOS app written in Swift + SwiftUI.
 - Process Tap for system audio capture.
-- Local MLX inference for source separation on Apple Silicon (primary target M5 Max 128 GB).
+- Local inference with MPSGraph for source separation on Apple Silicon (primary target M5 Max 128 GB).
 - Session recording buffer must handle at least 5 minutes of stereo audio cleanly.
 - High-quality DSP loop as specified above.
 - Modular separation backend so any model can be replaced or supplemented with other well-supported models.
@@ -251,7 +267,7 @@ The riskiest parts come first, so problems appear before the interface depends o
 
 1. **Capture**: record system audio from Tidal and a browser, save it, and play it back unchanged.
 2. **Loop and EQ**: loop a region with an instant three-way switch between curves. Verify the EQ against its calculated curve.
-3. **Separation trial**: run the candidate models on the user's own tracks. Compare by ear, and measure speed on the M5 Max.
+3. **Separation trial** (done): run the candidate models on the user's own tracks. Compare by ear, and measure speed on the M5 Max.
 4. **Stand-outs**: find them in those tracks and compare the results with the moments the user marked.
 5. **Main screen**: connect the design to real sessions.
 6. **Save and export**: session files, EQ settings and device export.

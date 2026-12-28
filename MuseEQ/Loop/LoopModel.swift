@@ -20,6 +20,10 @@ final class LoopModel {
     private(set) var isPlaying = false
     private(set) var render: LoopRender?
     private(set) var problem: String?
+    /// The separated sound being heard alone, or nil for the whole recording.
+    var heard: SongSounds.Sound? {
+        didSet { if heard != oldValue, !isOpening { refresh() } }
+    }
     var usesCurve = true { didSet { playCurrentVersion() } }
     var settings = LoopSettings() {
         didSet {
@@ -35,6 +39,7 @@ final class LoopModel {
     @ObservationIgnored private var needsSave = false
     @ObservationIgnored private var source: LoopSource?
     @ObservationIgnored private var sourceRange: ClosedRange<TimeInterval>?
+    @ObservationIgnored private var sourceURL: URL?
     /// Changes whenever different audio is looped, so playback knows to start from the beginning.
     @ObservationIgnored private var section = 0
     @ObservationIgnored private var work: Task<Void, Never>?
@@ -61,7 +66,11 @@ final class LoopModel {
         render = nil
         source = nil
         sourceRange = nil
+        sourceURL = nil
         problem = nil
+        isOpening = true
+        heard = nil
+        isOpening = false
         guard let recording else { return }
 
         isOpening = true
@@ -133,13 +142,14 @@ final class LoopModel {
                 needsRefresh = false
                 let settings = settings
                 let range = settings.start...(settings.start + settings.length)
-                let ready = range == sourceRange ? source : nil
+                let url = heard.map { SongSounds.file($0.id, for: recording.url) } ?? recording.url
+                let ready = range == sourceRange && url == sourceURL ? source : nil
                 let result = await Task.detached { () -> Result<(LoopSource, LoopRender), any Error> in
                     Result {
                         let source =
                             try ready
                             ?? LoopSource(
-                                url: recording.url, start: settings.start, length: settings.length)
+                                url: url, start: settings.start, length: settings.length)
                         return (
                             source,
                             LoopRender(
@@ -151,10 +161,12 @@ final class LoopModel {
                 guard !Task.isCancelled else { return }
                 switch result {
                 case .success((let source, let render)):
-                    if ready == nil { section += 1 }
+                    // A sound lines up with its recording, so only a new range starts over.
+                    if range != sourceRange { section += 1 }
                     self.source = source
                     self.render = render
                     sourceRange = range
+                    sourceURL = url
                     problem = nil
                     playCurrentVersion()
                 case .failure(let error):

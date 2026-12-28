@@ -37,6 +37,7 @@ final class RecorderModel {
     private(set) var exclusiveApps: [String] = []
     var notice: Notice?
     @ObservationIgnored var willUseSound: () -> Void = {}
+    @ObservationIgnored var didRecord: (Recording) -> Void = { _ in }
 
     @ObservationIgnored private let capture = SystemAudioCapture()
     @ObservationIgnored private let folder: URL
@@ -96,6 +97,9 @@ final class RecorderModel {
         reload()
         notice = Self.notice(for: stats, reason: reason)
         if stats.frames == 0 { try? FileManager.default.removeItem(at: url) }
+        if !stats.isSilent, let recording = recordings.first(where: { $0.url.lastPathComponent == url.lastPathComponent }) {
+            didRecord(recording)
+        }
     }
 
     static func notice(for stats: CaptureStats, reason: String?) -> Notice? {
