@@ -265,7 +265,7 @@ Proposed during design, not yet confirmed:
 1. **Learning from the user's taste**: remember which stand-outs and adjustments the user keeps, and use that to rank suggestions in later songs.
 2. **Teaching by ear**: let the user hear a change first and guess what moved before the curve is revealed.
 3. **Male / female vocals**: label sections of the timeline in V1 (proposed), and separate the voices later if a model proves good enough.
-4. **Loudness matching**: match levels across the three EQ choices so louder does not simply sound better, with headroom to prevent clipping.
+4. **Loudness matching** (built, on by default): match levels across the EQ choices so louder does not simply sound better, with headroom to prevent clipping. The louder version is turned down, using the ITU-R BS.1770 loudness weighting. It can be turned off.
 5. **Side effects**: show which other sources a change also affects, and warn when changes cancel each other out.
 6. **Band limits**: continuously simplify the curve to fit the selected device, so Full curve plays what the device will play.
 7. **Plain-language controls**: a few sliders per stand-out, such as "softer ↔ more forward", rather than typed phrases.

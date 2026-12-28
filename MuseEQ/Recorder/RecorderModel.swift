@@ -36,6 +36,7 @@ final class RecorderModel {
     private(set) var playing: Recording?
     private(set) var exclusiveApps: [String] = []
     var notice: Notice?
+    @ObservationIgnored var willUseSound: () -> Void = {}
 
     @ObservationIgnored private let capture = SystemAudioCapture()
     @ObservationIgnored private let folder: URL
@@ -67,6 +68,7 @@ final class RecorderModel {
     func startRecording() {
         guard !isRecording else { return }
         stopPlayback()
+        willUseSound()
         notice = nil
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -116,6 +118,7 @@ final class RecorderModel {
     func togglePlayback(_ recording: Recording) {
         if playing == recording { return stopPlayback() }
         guard !isRecording else { return }
+        willUseSound()
         do {
             let player = try AVAudioPlayer(contentsOf: recording.url)
             guard player.play() else { throw CocoaError(.fileReadUnknown) }
