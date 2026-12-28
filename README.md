@@ -2,7 +2,7 @@
 
 A native macOS app that finds what stands out in a song, helps you bring it out with EQ, and teaches you why it works.
 
-**Status:** project skeleton. The app opens an empty window; no features are built yet.
+**Status:** early. The app records what your Mac is playing and plays it back. Stand-outs and EQ are not built yet.
 
 The full specification is in [docs/Requirements.md](docs/Requirements.md).
 
