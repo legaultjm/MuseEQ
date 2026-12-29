@@ -87,54 +87,115 @@ final class LoopAudio: Sendable {
     var frames: Int { channels.first?.count ?? 0 }
 
     init(channels: [[Float]]) { self.channels = channels }
+
+    var peak: Float { Self.peak(channels) }
+    static func peak(_ channels: [[Float]]) -> Float { channels.map { vDSP.maximumMagnitude($0) }.max() ?? 0 }
+
+    /// Whether a sound hardly plays here. Separating a song leaves faint traces of sounds that are not there, and
+    /// they are far below anything that can be heard in it.
+    static func isFaint(_ sound: [[Float]], in song: [[Float]]) -> Bool { peak(sound) <= peak(song) * 0.01 }
 }
 
-/// Both versions of a loop. They line up sample for sample, so switching is instant.
-struct LoopRender: Sendable {
-    let noCurve: LoopAudio
-    let fullCurve: LoopAudio
-    /// Level changes applied for a fair comparison, in decibels. Never above 0.
-    let noCurveLevel: Double
-    let fullCurveLevel: Double
+/// Which EQ is heard.
+enum Curve: Sendable, CaseIterable {
+    /// The recording as it is.
+    case none
+    /// Only the bands made for the chosen lead and its parts.
+    case source
+    /// Every band.
+    case full
+}
 
-    init(_ source: LoopSource, bands: [EQBand], matchesLoudness: Bool) {
-        let filters = bands.filters(sampleRate: source.sampleRate)
-        guard !filters.isEmpty else {
-            noCurve = LoopAudio(channels: source.channels)
-            fullCurve = noCurve
-            noCurveLevel = 0
-            fullCurveLevel = 0
+/// Every version of a loop. They line up sample for sample, so switching is instant.
+struct LoopRender: Sendable {
+    struct Version: Sendable {
+        let audio: LoopAudio
+        /// Level change applied for a fair comparison, in decibels. Never above 0. Leaves out what all versions are
+        /// lowered by.
+        let level: Double
+        /// Average change in character, in decibels, once loudness is matched.
+        var difference = 0.0
+    }
+
+    /// Room kept above the loudest point of a recording, in decibels, for the song's boosts.
+    static let room = 12.0
+
+    /// How far to lower a recording to have that room. It is the same for the whole recording and every EQ, so moving
+    /// a point only changes the frequencies around that point.
+    static func level(for recording: URL) throws -> Double {
+        let file = try AVAudioFile(forReading: recording)
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 262_144) else { throw CocoaError(.fileReadUnknown) }
+        var peak: Float = 0
+        while file.framePosition < file.length {
+            try file.read(into: buffer)
+            guard buffer.frameLength > 0, let data = buffer.floatChannelData else { throw CocoaError(.fileReadCorruptFile) }
+            for channel in 0..<Int(buffer.format.channelCount) {
+                peak = max(peak, vDSP.maximumMagnitude(UnsafeBufferPointer(start: data[channel], count: Int(buffer.frameLength))))
+            }
+        }
+        return peak > 0 ? min(0, -room - 20 * log10(Double(peak))) : 0
+    }
+
+    /// How much more everything had to be turned down because the boosts are too strong even for that room, in decibels.
+    let turnedDown: Double
+    private let versions: [Curve: Version]
+    subscript(curve: Curve) -> Version { versions[curve]! }
+
+    /// `device` is the full curve as a device would play it, if one is chosen, with the headphone curve included.
+    /// `deviceShift` is how much louder the device plays it overall, which is taken out again.
+    /// Every version starts from the headphone curve, if one is in use, and is changed by `level` decibels.
+    init(_ source: LoopSource, bands: [EQBand], leads: Set<SongSounds.Sound.ID> = [], device: [EQBand]? = nil, deviceShift: Double = 0,
+        headphone: HeadphoneCurve? = nil, level: Double = 0,
+        matchesLoudness: Bool
+    ) {
+        let rate = source.sampleRate
+        let lowered = pow(10, (level + (headphone?.level(sampleRate: rate) ?? 0)) / 20)
+        let base = headphone?.bands.filters(sampleRate: rate) ?? []
+        let changes = bands.filters(sampleRate: rate)
+        let all = device?.filters(sampleRate: rate) ?? base + changes
+        let own = bands.filter { $0.lead.map(leads.contains) == true }.filters(sampleRate: rate)
+        guard !all.isEmpty || !own.isEmpty || !base.isEmpty else {
+            let untouched = Version(
+                audio: LoopAudio(channels: lowered == 1 ? source.channels : source.channels.map { vDSP.multiply(Float(lowered), $0) }), level: 0)
+            turnedDown = 0
+            versions = [.none: untouched, .source: untouched, .full: untouched]
             return
         }
         let original = source.channels.map { vDSP.floatToDouble($0) }
-        let processed = original.map {
-            FilterChain(filters)?.processLoop($0, sampleRate: source.sampleRate) ?? $0
+        func processed(_ filters: [Biquad]) -> [[Double]] {
+            filters.isEmpty ? original : original.map { FilterChain(filters)?.processLoop($0, sampleRate: rate) ?? $0 }
+        }
+        // The source curve is often the same as one of the others, so it is only worked out if not.
+        var sounds: [Curve: [[Double]]] = [.none: processed(base), .full: processed(all)]
+        let twin: Curve? = own.isEmpty ? Curve.none : device == nil && base + own == all ? .full : nil
+        if twin == nil { sounds[.source] = processed(base + own) }
+        if device != nil, deviceShift != 0 {
+            sounds[.full] = sounds[.full]!.map { vDSP.multiply(pow(10, -deviceShift / 20), $0) }
         }
 
-        var before = 1.0
-        var after = 1.0
+        var gains = sounds.mapValues { _ in 1.0 }
         if matchesLoudness {
-            let from = Loudness.power(original, sampleRate: source.sampleRate)
-            let to = Loudness.power(processed, sampleRate: source.sampleRate)
-            if from > 0, to > 0 {
-                // Turn the louder one down rather than the quieter one up.
-                let ratio = (from / to).squareRoot()
-                if ratio < 1 { after = ratio } else { before = 1 / ratio }
+            let powers = sounds.mapValues { Loudness.power($0, sampleRate: rate) }
+            if let quietest = powers.values.min(), quietest > 0 {
+                // Turn the louder ones down rather than the quieter ones up.
+                gains = powers.mapValues { (quietest / $0).squareRoot() }
             }
         }
-        // If a boost would clip, turn both down equally so the comparison stays fair.
-        let peak = processed.map { vDSP.maximumMagnitude($0) }.max() ?? 0
-        let headroom = min(1, 0.999 / max(peak * after, .leastNormalMagnitude))
-        before *= headroom
-        after *= headroom
-
-        noCurve = LoopAudio(channels: Self.scaled(original, by: before))
-        fullCurve = LoopAudio(channels: Self.scaled(processed, by: after))
-        noCurveLevel = 20 * log10(before)
-        fullCurveLevel = 20 * log10(after)
-    }
-
-    private static func scaled(_ channels: [[Double]], by gain: Double) -> [[Float]] {
-        channels.map { vDSP.doubleToFloat(gain == 1 ? $0 : vDSP.multiply(gain, $0)) }
+        // Only boosts beyond the room set aside get here. Turning everything down beats distortion, and the player says so.
+        let peak = lowered * (sounds.filter { $0.key != .none || !base.isEmpty }
+            .map { curve, channels in (channels.map { vDSP.maximumMagnitude($0) }.max() ?? 0) * gains[curve]! }.max() ?? 0)
+        let headroom = min(1, 0.999 / max(peak, .leastNormalMagnitude))
+        turnedDown = -20 * log10(headroom)
+        let audibility = Audibility(source.channels, sampleRate: rate)
+        var made: [Curve: Version] = [:]
+        for (curve, channels) in sounds {
+            let gain = gains[curve]! * headroom * lowered
+            made[curve] = Version(
+                audio: LoopAudio(channels: channels.map { vDSP.doubleToFloat(gain == 1 ? $0 : vDSP.multiply(gain, $0)) }),
+                level: 20 * log10(gains[curve]!),
+                difference: curve == .none ? 0 : audibility?.difference(curve == .full ? changes : own) ?? 0)
+        }
+        if let twin { made[.source] = made[twin] }
+        versions = made
     }
 }

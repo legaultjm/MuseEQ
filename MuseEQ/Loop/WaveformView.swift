@@ -57,7 +57,7 @@ struct WaveformView: View {
                     }
             )
         }
-        .frame(height: 72)
+        .frame(height: 48)
         .accessibilityElement()
         .accessibilityLabel("Loop position")
         .accessibilityValue(ContentView.time(model.settings.start))

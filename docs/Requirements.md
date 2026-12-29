@@ -201,42 +201,61 @@ The switch changes only what is heard. Export always uses the full curve.
 - Unlimited bands (pure software mode).
 - 10-band profile (FiiO QX13) — reserve 2 bands for low/high shelves.
 - 5-band profile (RME ADI-2 Pro FS R) — shelves handled by hardware.
-- User can select the appropriate profile.
-- To verify on each device before export is built: filter types, frequency, gain and Q limits, and whether it can import a file or needs values typed in.
+- User can select the appropriate profile (built: "Fit to" in the Whole EQ summary; the choice applies to every recording).
+- When a device has fewer points or tighter limits, MuseEQ finds the settings that come closest to the full curve, in the steps the device allows, and states how far off they are. Full curve then plays the device's version. The song's own points are never changed.
+- ADI-2 Pro FS R (manual version 3.3): 5 points at ±12 dB in 0.5 dB steps, Q 0.5 to 9.9 (bands 4 and 5: from 200 Hz, Q up to 5). Bass shelf 20 to 150 Hz and Treble shelf 3 to 10 kHz, each ±6 dB, Q 0.5 to 1.5. It has 24 dB of internal headroom, so keeping its volume below the maximum by the size of the boost is enough to avoid distortion.
+- FiiO QX13: 10 bands at ±12 dB, according to FiiO. Its control page (fiiocontrol.fiio.com, checked December 2026) takes Q from 0.25 to 8, peaks and shelves, and works out both the way MuseEQ does.
+- Still to verify on the devices themselves: that each loads the exported file, and that the ADI-2 defines shelf Q as MuseEQ does.
 
 ## 6. Persistence, Export, and Compatibility
 
 - **Native save/restore of the whole session** (core requirement): the recorded audio, timeline markers, source presence data, current EQ state, and A/B loop selections must be saveable and fully restorable as a session file.
 - EQ settings can also be saved and reloaded independently at any time.
-- On EQ export, produce two files:
-  1. Parametric EQ text file (AutoEQ-style `ParametricEQ.txt` compatible) showing the final parametric settings.
-  2. Markdown file that explains the settings in context of the session: song/source information, which sources were adjusted, and the descriptive changes applied.
-- The exported file includes a preamp value low enough to prevent clipping from boosts.
-- Low and high shelves are exported as shelf filters. For devices where shelves are set separately, the Markdown file says what to enter.
-- File format should be compatible with external EQ tools that support ParametricEQ.txt.
+- EQ export (built: the Export button in the toolbar, and File > Export EQ) asks what it is for, then writes a folder with:
+  1. For a device, the file its own app opens: `.xml` for FiiO's control page, `.adieqpr` for RME's ADI-2 Remote.
+  2. `ParametricEQ.txt` in the format AutoEq and Equalizer APO share, with the same settings.
+  3. A Markdown page: the song and section, what was changed for which element, the headphone curve, the settings as a table to type in, and how to load the file.
+- It always uses the full EQ, with the headphone curve if that is on. "Fit to" and the No EQ switch make no difference.
+- The level is turned down just far enough that no boost can clip: as the preamp in the text file and as the global gain for the FiiO. The ADI-2 has room to spare, so there the page says how far to keep its volume below the maximum.
+- Shelves are exported as shelf filters. On the ADI-2 they go into Bass and Treble.
+- FiiO's page leaves bands alone that a file does not list, so unused bands are written as flat.
+- FiiO's page needs an account to import a file, and a browser that can reach USB devices (Chrome, Edge or Opera).
 - Ideal long-term: external EQ program with both macOS and iOS versions using the same file format (compatibility is the requirement; specific product is not mandated).
 
 ## 7. UI Layout Specifications
 
-- **Top control bar**: Session transport (start/stop recording), model selector, band-limit / hardware profile selector, EQ choice switch (No curve / Source curve / Full curve), save/load.
-- **Central workspace**:
-  - Stand-outs marked on the timeline, listed most prominent first, with the user's own marks at the top.
-  - A control for marking a moment the user loves while listening.
-  - Timeline of the session with source markers showing when each source is active **and source presence strength**.
-  - Always-visible parametric EQ curve compared against the flat (0) baseline.
-  - Highlight or indication of the portion of the curve currently being adjusted.
-- **Lower adjustment panel**:
-  - Source / All listening switch.
-  - Expandable list of sources detected in the current loop / selection, with Solo / Mute controls per source.
-  - The selected stand-out: what it is, why it stands out, and what gets in its way.
-  - Plain-language controls specific to that stand-out.
-  - Detailed parametric view (frequency, gain, Q) for precise adjustment.
-  - Ability to select different sources within the active period.
-  - Reset source and Reset all controls.
+The frequency axis organizes the whole screen. From top to bottom: what is heard, which sound plays there, and what the EQ does about it.
+
+- **Wording**: the app calls the separated parts of a song "elements" everywhere. "Stem" is a studio term and is not shown.
+- **Levels**: a row of colored buttons at the top holds All elements and each element, with a menu for quieter ones. One that is silent in the section says so. From one element, its parts can be opened (drum parts or voices). Opening an element shows its parts in place of the elements. Points made for the whole element stay in view, and everything outside it turns gray.
+- **Graph**: at the top, and the largest thing on the screen, with the EQ curves over the frequencies of every sound.
+  - Behind the curves, the frequencies of all the song's main sources in the looped section, each in its own color, which is also used for its bracket and its points. The selected source is in full color but see-through, so the others, which are pale, show behind it. While it is heard alone, the others fade to a faint trace. Only the selected source shows its notes. With none selected, all are equal. Each source's EQ is one curve in the same color as its frequencies: solid and in full color for the selected source, dashed and pale for the others. The total has a color of its own, and turns gray and dotted when it is not what is heard. Before the sources are found, the whole song is shown. Levels share one scale, so heights can be compared, and height follows loudness: ten decibels less, about half as loud, is half as tall; what is most heard is on each source's own scale. The user chooses between the whole section at once, what is most heard (perceived loudness over time, so held notes count most and gaps, brief sounds and covered notes count least; a note's overtones count toward the note itself, in the octave where it is heard; drums count by how loud their hits are, at a normal listening level, rather than by how long they ring), and a live view that follows the playhead. For sounds that play notes, faint lines mark the notes, and Live marks only the ones sounding now. Drums have none.
+- **Brackets**: under the graph, a bracket marks where each element is mostly heard, with its name. Brackets that overlap are stacked in rows. An element heard in two separate places, such as drums, gets two joined by a dotted line. Clicking a bracket chooses that element.
+- **Whole EQ summary**: with all elements shown and none chosen, every point appears as a vertical slider in one row from low to high, between the bass and treble shelves, in its element's color and with the element's name above it. Where a device's points each stand in for several elements, their names go underneath instead. Dragging a slider changes the point, and clicking it opens its exact settings. The device is chosen here, and its own settings can be shown in place of the song's.
+- **Brackets match the graph**: each element's bracket is worked out from the analysis the graph is showing (Whole section, Most heard or Live), so it always fits the shape above it. In Live view it follows the music, each in a row of its own, and dims while its element is silent.
+- **Point cards**: with an element chosen, one row of cards under the brackets, from low to high, in the color of the element each was made for. A fine line ties each card to its exact place on the graph. The bass shelf is always at the far left and the treble shelf at the far right; both belong to the whole song. They start flat at 100 Hz and 6.5 kHz with a Q of 0.7. Only the chosen element's points show, and suggestions appear among them as dashed cards that are added with a click.
+- **Point settings**: the selected point's amount, frequency and Q, right under the cards so that the graph stays in view. In the whole EQ they come after the sliders, which must not move while one is dragged.
+- **Panel**: what MuseEQ can say about the chosen sound: why it stands out, what gets in its way, and why each change is suggested, with a button to add it.
+- **Undo**: every EQ change can be undone and redone, also a reset. One drag is one step. Reset EQ is in a menu, away from Add Point.
+- **Quiet graph**: the headphone curve is a faint line, and a device gets a line only where it differs from the total by 0.5 dB or more.
+- **Recordings**: can be renamed, for example to the song. The files keep their date and time. Recording is explained only until there is a recording.
+- **Player**: stays at the bottom of the window, below the timeline and the loop's length. Its three controls are the largest in the app and never move: Play, "Listen to" (all elements, or the chosen element alone) and "With this EQ" (No EQ or Baseline, the element's EQ, Full EQ). What is chosen is outlined in the element's color, or blue for all elements and the full EQ. Choices that need an element are dimmed until one is chosen. One sentence says what is heard, and an info button explains the levels.
+- **Keys**: Space plays and stops, S switches between all elements and the chosen one alone, and 1, 2 and 3 choose the EQ. They are off while typing in a field.
+- **Window size**: the graph grows and shrinks with the window, so that the sliders under it stay in view.
+
+Rules:
+- Choosing an element plays it alone, so that it is clear what was chosen. "All elements" under "Listen to" plays everything while still working on that element, and "All elements" at the top goes back to the whole EQ. Choosing never moves a point.
+- Whenever a selection changes, its outline slides from the old choice to the new one and a ring spreads from it. A choice the app changed by itself, such as "Drums alone" after choosing the drums, gets two larger rings. With Reduce Motion on, it lights up without moving.
+- Only suggestions are placed for the chosen element.
+- Every point has one owner: the whole song, an element, or one part of an element. An element's curve includes its parts' points.
+- The EQ affects the whole song, so selecting a point shows how much it changes every other sound, on their brackets and in the panel.
+- An element and its parts have at most three points together. When there is no room, the reason is shown.
+
+Still to come: stand-outs marked on the timeline, marking a loved moment while listening, a band limit / hardware profile selector, and saving and loading EQ settings.
 
 ### Design Status
 
-The clickable design is [design/standouts-main-screen.html](../design/standouts-main-screen.html). It uses made-up songs and has no sound. It covers the main screen after a session has been analyzed.
+The clickable design is [design/standouts-main-screen.html](../design/standouts-main-screen.html). It uses made-up songs and has no sound. It covers the main screen after a session has been analyzed. The app now follows the layout above instead.
 
 Required but not yet designed:
 - First launch, permission request and permission refused
@@ -247,6 +266,32 @@ Required but not yet designed:
 - Opening a saved session, and saving or loading EQ settings alone
 - Export
 - Model selector
+
+### Room for boosts
+
+- Moving a point must only change the frequencies around it. So the level never follows the EQ: each recording is lowered once, by a fixed amount, to keep 12 dB free above its loudest point. A headphone curve adds its own fixed amount.
+- Only boosts too strong even for that make the app turn the whole song down, and then it says so and by how much.
+- Match loudness is the exception. It is off by default, and changes levels on purpose.
+
+### When nothing is heard
+
+- An element that is 40 dB or more below the song in the looped section counts as silent there. Separation leaves traces that faint, so it gets no bracket, notes or suggestions.
+- When such an element is played alone, the player says so and offers to move the loop to where the element plays, or to hear all elements.
+- Playback starts again by itself, from the same place, when the sound output changes or stops. If that keeps failing, playback stops and says why.
+- Loop > Show Sound Log opens a plain text record of what was played, how loud it was, where it went and every problem. It is kept in `~/Library/Logs/MuseEQ/Sound.log`.
+
+### Headphone curves
+
+- A headphone curve corrects one headphone and is the baseline that everything else is added to. It is imported from a parametric EQ text file (AutoEq or Equalizer APO: peaks and shelves with a Q). Files that cannot be reproduced exactly are refused with a reason.
+- Importing needs a headphone and an EQ profile name. Curves are saved in the app, for every recording, and are chosen, turned off, imported and removed in the same place.
+- When it is on, the graph shows the headphone curve, and the total includes it. No curve becomes "Baseline": every choice includes the correction, so comparisons only show the song's own changes.
+- It is lowered as a whole by a fixed amount so that its own boosts have room. It does not count toward the 10 points or the boost warning.
+- **Fitting both to a device.** When a device has fewer points than both curves need, the closest curve is found in this order of importance:
+  1. Broad tone before narrow detail. Broad deviations are much easier to hear than narrow ones (Toole and Olive).
+  2. The places the listener changed, in proportion to how much they changed them.
+  3. Below 10 kHz before above it, where headphone measurements vary most between ears and seatings.
+  4. The overall level may move by up to 1 dB, which is made up for in playback and on the graph.
+- Tested on 60 made-up headphone and song combinations: on the RME the usual difference in octave-wide tone was 0.11 dB (0.20 dB in the worst tenth), on the FiiO 0.04 dB (0.08 dB). Not yet checked by ear or with a real headphone file.
 
 ## 8. Technical Constraints and Implementation Notes
 
@@ -259,7 +304,7 @@ Required but not yet designed:
 
 ## 9. Future / Out of Scope for V1
 
-- Import of a headphone adjustment / META target curve that becomes the protected baseline. The system should prefer to add creative adjustments on top without large disruption to the points used for the META alignment, but may adjust them when necessary given limited band counts.
+- Nothing at the moment. Headphone curves moved into V1 (section 7).
 
 ## 10. Build Order
 
@@ -281,14 +326,14 @@ Proposed during design, not yet confirmed:
 1. **Learning from the user's taste**: remember which stand-outs and adjustments the user keeps, and use that to rank suggestions in later songs.
 2. **Teaching by ear**: let the user hear a change first and guess what moved before the curve is revealed.
 3. **Male / female vocals**: label sections of the timeline in V1 (proposed), and separate the voices later if a model proves good enough.
-4. **Loudness matching** (built, on by default): match levels across the EQ choices so louder does not simply sound better, with headroom to prevent clipping. The louder version is turned down, using the ITU-R BS.1770 loudness weighting. It can be turned off.
-5. **Side effects**: show which other sources a change also affects, and warn when changes cancel each other out.
-6. **Band limits**: continuously simplify the curve to fit the selected device, so Full curve plays what the device will play.
-7. **Plain-language controls**: a few sliders per stand-out, such as "softer ↔ more forward", rather than typed phrases.
+4. **Loudness matching** (built, off by default): match levels across the EQ choices so louder does not simply sound better, with headroom to prevent clipping. The louder version is turned down, using the ITU-R BS.1770 loudness weighting. It can be turned off.
+5. **Side effects** (partly built): the graph shows each change and the total, warns when changes add up to more than 10 dB in one place, and starts a suggestion weaker when it would push past that. It never blocks a change. A held-back suggestion carries a red "Limited to" badge, and going past the limit marks the slider, the amount and the limit line on the graph in red. Still open: show which other sources a change also affects, and warn when changes cancel each other out.
+6. **Band limits** (built): continuously simplify the curve to fit the selected device, so Full curve plays what the device will play.
+7. **Plain-language controls** (built for suggestions): a few sliders per stand-out, such as "softer ↔ more forward", rather than typed phrases.
 8. **Uncertain sources**: fall back to the group name when a part is not confidently identified, and let the user rename any source.
 9. **Solo / Mute**: solo duplicates Source mode, and muting a source means playing recombined stems, which conflicts with All mode using the original recording. Proposed: Source mode replaces solo, and mute is clearly marked as a separated-audio preview.
 10. **Tidal exclusive mode**: test whether it bypasses system audio capture.
-11. **How explanations are written**: start with sentences built from the measurements (proposed), and consider an on-device language model later.
+11. **How explanations are written** (built): sentences are built from measurements of the looped section. A suggestion is offered only if, on the separated audio, it changes the lead at least 0.3 dB more in its favor than everything else. Vocals are the exception: they always get "Make it fuller" and "Make it clearer", with the measured effect on everything else shown. For every sound that plays notes, the places come from the notes found in the looped section, never from a fixed list: fuller sits on the notes, clearer on their upper overtones. Those boosts are wide and stay at 6 dB or less, so that no single note jumps out. Drums are placed by where they are strongest. The strength (3 to 9 dB for drums, cuts up to 6) is set so the whole song's character changes audibly after loudness matching, and no cut is aimed at the vocals or the song's most prominent sound. A saxophone also gets "Make it deeper", which lifts its lower notes and, at half the strength, its honk, both located in the looped section. Each suggestion tries several Q values and keeps the best. A much finer choice was tested on 57 suggestions from eight recordings: the median difference was 0.0 dB, so it was not adopted. Later, consider an on-device language model.
 12. **Quick Analyze**: optionally separate only the selected 10–30 s region for faster iteration.
 
 ---
