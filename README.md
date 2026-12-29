@@ -88,7 +88,7 @@ Still to come:
 - saving a whole session, and reusing an EQ on another song
 - loading the exported files on both devices (the FiiO file has been read correctly by FiiO's own web code, but neither device has been tried)
 
-This is a personal, non-commercial project. The full specification is in [docs/Requirements.md](docs/Requirements.md), and an early clickable design is in [design/standouts-main-screen.html](design/standouts-main-screen.html) (download it and open it in a browser).
+This is a personal project. The full specification is in [docs/Requirements.md](docs/Requirements.md), and an early clickable design is in [design/standouts-main-screen.html](design/standouts-main-screen.html) (download it and open it in a browser).
 
 ## Build it
 
@@ -122,3 +122,9 @@ python Tools/convert_model.py mega.ckpt mega.yaml ~/Library/Application\ Support
 | `MuseEQ/Loop` | The main screen: graph, element bar, player |
 | `MuseEQTests` | Tests |
 | `Tools` | Converts the separation model |
+
+## License
+
+MuseEQ's code is available under the [MIT License](LICENSE). The separation model is a separate work, is not part of this repository, and is not covered by it.
+
+MuseEQ is not affiliated with FiiO, RME or any other company named here.

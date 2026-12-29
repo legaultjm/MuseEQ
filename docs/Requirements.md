@@ -3,7 +3,7 @@
 **Version:** 1.2 (Draft: see open decisions in section 11)  
 **Date:** 2026-12-28  
 **Target:** Native macOS app for interactive source-aware EQ on captured system audio  
-**Use:** Personal, non-commercial. This permits models with non-commercial licenses.
+**Use:** Personal, non-commercial. This permits models with non-commercial licenses. MuseEQ's own code is under the MIT License, which does not cover any model.
 
 ## 1. Purpose and Goals
 
