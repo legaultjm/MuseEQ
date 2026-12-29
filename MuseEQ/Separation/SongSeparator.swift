@@ -13,7 +13,7 @@ enum SongSeparator {
         var errorDescription: String? {
             switch self {
             case .tooLong: "This recording is longer than \(Int(longest / 60)) minutes, which is too long to analyze."
-            case .nothingFound: "No separate sounds were found in this recording."
+            case .nothingFound: "No separate elements were found in this recording."
             }
         }
     }

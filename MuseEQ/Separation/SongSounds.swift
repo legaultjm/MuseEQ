@@ -56,6 +56,15 @@ struct SongSounds: Codable, Equatable, Sendable {
             .sorted { $0.prominence > $1.prominence }
     }
 
+    /// The sounds to weigh a lead against: everything except the lead itself, its parts and its group.
+    func others(than lead: Sound.ID) -> [Sound] {
+        entries.flatMap { entry -> [Sound] in
+            if entry.id == lead { return [] }
+            if entry.parts.contains(where: { $0.id == lead }) { return entry.parts.filter { $0.id != lead } }
+            return [entry.sound]
+        }
+    }
+
     // MARK: Files
 
     static func folder(for recording: URL) -> URL {
@@ -75,6 +84,20 @@ struct SongSounds: Codable, Equatable, Sendable {
 
     static let drumParts: Set = ["kick", "snare", "toms", "hh", "other-drums", "percussion", "congas"]
     static let voiceParts: Set = ["lead-vocal", "back-vocal"]
+    /// Drums and percussion are heard as hits, not notes.
+    static func isPitched(_ sound: Sound.ID) -> Bool { sound != "drums" && !drumParts.contains(sound) }
+    /// The lowest note a sound can reach, where that is known. A guitar reaches D2 with its low string tuned down,
+    /// and a deep voice C2. Anything lower in their tracks is rumble or bass left over from separating them.
+    static func lowestNote(_ sound: Sound.ID) -> Int? {
+        if sound == "guitar" || guitars.contains(sound) { return 38 }
+        return sound == "vocal" || voiceParts.contains(sound) ? 36 : nil
+    }
+    /// How many notes the sound can play together.
+    static func notesAtOnce(_ sound: Sound) -> Int {
+        let group = sound.name == plainName(sound.id) && ["wind", "brass", "woodwind"].contains(sound.id)
+        let single = ["bass", "double-bass", "wind", "vocal"].contains(sound.id) || voiceParts.contains(sound.id) || winds.contains(sound.id)
+        return single && !group ? 1 : 4
+    }
     /// The parts that make up the "drums" track, so what they leave over is the cymbals and the rest.
     static let kitParts = ["kick", "snare", "toms", "hh"]
     /// Sounds quieter than this compared with the song are left out.

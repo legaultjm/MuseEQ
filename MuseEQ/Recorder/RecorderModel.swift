@@ -33,6 +33,8 @@ final class RecorderModel {
     private(set) var level: Float = 0
     private(set) var hasHeardSound = false
     private(set) var recordings: [Recording] = []
+    /// Names given to recordings, by file name. The files keep theirs, because their settings and elements are found by it.
+    private(set) var names: [String: String] = [:]
     private(set) var playing: Recording?
     private(set) var exclusiveApps: [String] = []
     var notice: Notice?
@@ -51,6 +53,7 @@ final class RecorderModel {
             self?.stopRecording(
                 because: "Recording stopped because the sound output changed. Everything up to that point was saved.")
         }
+        loadNames()
         reload()
         ticker = Task { [weak self] in
             var tick = 0
@@ -83,7 +86,9 @@ final class RecorderModel {
             elapsed = 0
             hasHeardSound = false
             isRecording = true
+            SoundLog.shared.note("Recording started. \(SoundLog.output)")
         } catch {
+            SoundLog.shared.problem("Recording could not start. \(error.localizedDescription) \(SoundLog.output)")
             notice = Notice(text: error.localizedDescription, offersPrivacySettings: true)
         }
     }
@@ -96,6 +101,7 @@ final class RecorderModel {
         level = 0
         reload()
         notice = Self.notice(for: stats, reason: reason)
+        if let notice { SoundLog.shared.problem("Recording ended. \(notice.text)") } else { SoundLog.shared.note("Recording ended.") }
         if stats.frames == 0 { try? FileManager.default.removeItem(at: url) }
         if !stats.isSilent, let recording = recordings.first(where: { $0.url.lastPathComponent == url.lastPathComponent }) {
             didRecord(recording)
@@ -128,7 +134,9 @@ final class RecorderModel {
             guard player.play() else { throw CocoaError(.fileReadUnknown) }
             self.player = player
             playing = recording
+            SoundLog.shared.note("Playing \(recording.name) from the list. \(SoundLog.output)")
         } catch {
+            SoundLog.shared.problem("\(recording.name) could not be played. \(error.localizedDescription) \(SoundLog.output)")
             notice = Notice(text: "Could not play \(recording.name).")
         }
     }
@@ -141,6 +149,39 @@ final class RecorderModel {
 
     func reveal(_ recording: Recording) {
         NSWorkspace.shared.activateFileViewerSelecting([recording.url])
+    }
+
+    // MARK: Names
+
+    private var namesURL: URL { folder.appending(path: "Names.json") }
+
+    func title(of recording: Recording) -> String { names[recording.name] ?? recording.name }
+
+    /// An empty name brings back the date and time.
+    func rename(_ recording: Recording, to title: String) {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        var changed = names
+        changed[recording.name] = title.isEmpty || title == recording.name ? nil : title
+        guard changed != names else { return }
+        do {
+            // Never write over names that could not be read.
+            if FileManager.default.fileExists(atPath: namesURL.path) { _ = try Self.readNames(namesURL) }
+            try JSONEncoder().encode(changed).write(to: namesURL, options: .atomic)
+            names = changed
+        } catch {
+            notice = Notice(text: "The name could not be saved. \(error.localizedDescription)")
+        }
+    }
+
+    private func loadNames() {
+        guard FileManager.default.fileExists(atPath: namesURL.path) else { return }
+        do { names = try Self.readNames(namesURL) } catch {
+            notice = Notice(text: "The names of your recordings could not be read. \(error.localizedDescription)")
+        }
+    }
+
+    private static func readNames(_ url: URL) throws -> [String: String] {
+        try JSONDecoder().decode([String: String].self, from: Data(contentsOf: url))
     }
 
     func reload() {

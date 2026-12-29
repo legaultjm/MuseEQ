@@ -5,11 +5,12 @@ struct ContentView: View {
     @Bindable var loop: LoopModel
     let finder: SoundFinder
     @State private var selection: Recording.ID?
+    @State private var renaming: Recording.ID?
 
     var body: some View {
         NavigationSplitView {
             VStack(spacing: 0) {
-                recorder.padding(16)
+                recorder.padding(12)
                 Divider()
                 recordings
             }
@@ -17,7 +18,7 @@ struct ContentView: View {
         } detail: {
             if let recording = loop.recording {
                 LoopView(
-                    model: loop, finder: finder, recording: recording, isRecording: model.isRecording)
+                    model: loop, finder: finder, recording: recording, title: model.title(of: recording), isRecording: model.isRecording)
                     .id(recording.id)
             } else {
                 ContentUnavailableView(
@@ -25,7 +26,7 @@ struct ContentView: View {
                     description: Text("Choose a recording to loop part of it and adjust its EQ."))
             }
         }
-        .frame(minWidth: 980, minHeight: 640)
+        .frame(minWidth: 1040, minHeight: 880)
         .onAppear { selection = model.recordings.first?.id }
         .onChange(of: selection) {
             loop.open(model.recordings.first { $0.id == selection })
@@ -36,26 +37,21 @@ struct ContentView: View {
 
     private var recorder: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 16) {
+            HStack(spacing: 12) {
                 Button(action: model.toggleRecording) {
-                    Label(
-                        model.isRecording ? "Stop" : "Record",
-                        systemImage: model.isRecording ? "stop.fill" : "record.circle"
-                    )
-                    .frame(minWidth: 90)
+                    Label(model.isRecording ? "Stop" : "Record", systemImage: model.isRecording ? "stop.fill" : "record.circle")
                 }
-                .controlSize(.extraLarge)
+                .controlSize(.large)
                 .buttonStyle(.borderedProminent)
                 .tint(.red)
                 .keyboardShortcut("r")
-
-                Text(Self.time(model.elapsed))
-                    .font(.system(size: 28, weight: .medium))
-                    .monospacedDigit()
+                .help("Records everything playing through your Mac's current sound output, except MuseEQ")
+                if model.isRecording {
+                    Text(Self.time(model.elapsed)).font(.title2.weight(.medium)).monospacedDigit()
+                    ProgressView(value: Self.meter(model.level)).accessibilityLabel("Sound level")
+                }
             }
-            ProgressView(value: Self.meter(model.level))
-                .accessibilityLabel("Sound level")
-            Text(status).foregroundStyle(.secondary)
+            if let status { Text(status).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
 
             if !model.exclusiveApps.isEmpty {
                 Label(
@@ -77,9 +73,12 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var status: String {
-        guard model.isRecording else { return "Records everything playing through your Mac's current sound output, except MuseEQ." }
-        return model.hasHeardSound ? "Recording" : "Recording, but no sound yet. Start your music."
+    /// Explains recording only until there is one.
+    private var status: String? {
+        guard model.isRecording else {
+            return model.recordings.isEmpty ? "Records everything playing through your Mac's current sound output, except MuseEQ." : nil
+        }
+        return model.hasHeardSound ? nil : "No sound yet. Start your music."
     }
 
     @ViewBuilder private var recordings: some View {
@@ -90,24 +89,7 @@ struct ContentView: View {
             .frame(maxHeight: .infinity)
         } else {
             List(model.recordings, selection: $selection) { recording in
-                HStack(spacing: 12) {
-                    Button(
-                        model.playing == recording ? "Stop" : "Play",
-                        systemImage: model.playing == recording ? "stop.fill" : "play.fill"
-                    ) { model.togglePlayback(recording) }
-                    .labelStyle(.iconOnly)
-                    .disabled(model.isRecording)
-                    VStack(alignment: .leading) {
-                        Text(recording.name)
-                        Text(
-                            "\(Self.time(recording.duration)), \((recording.sampleRate / 1000).formatted()) kHz"
-                        )
-                        .font(.callout).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                }
-                .padding(.vertical, 4)
-                .contextMenu { Button("Show in Finder") { model.reveal(recording) } }
+                RecordingRow(model: model, recording: recording, isSelected: selection == recording.id, renaming: $renaming)
             }
         }
     }

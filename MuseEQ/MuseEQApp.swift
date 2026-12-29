@@ -29,17 +29,23 @@ struct MuseEQApp: App {
                     loop.save()
                 }
         }
-        .defaultSize(width: 1180, height: 780)
+        .defaultSize(width: 1280, height: 900)
         .commands {
+            CommandGroup(replacing: .importExport) {
+                Menu("Export EQ") { ExportChoices(model: loop, title: loop.recording.map(recorder.title) ?? "") }
+                    .disabled(!loop.canExport)
+            }
             CommandMenu("Loop") {
                 Button(loop.isPlaying ? "Stop Loop" : "Play Loop", action: loop.togglePlayback)
                     .keyboardShortcut("l")
                     .disabled(loop.recording == nil || recorder.isRecording)
-                Button(loop.usesCurve ? "Switch to No Curve" : "Switch to Full Curve") {
-                    loop.usesCurve.toggle()
+                Button(loop.curve == .none ? "Switch to Full EQ" : loop.headphone == nil ? "Switch to No EQ" : "Switch to Baseline") {
+                    loop.curve = loop.curve == .none ? .full : .none
                 }
                 .keyboardShortcut("b")
                 .disabled(loop.recording == nil)
+                Divider()
+                Button("Show Sound Log") { SoundLog.shared.show() }
             }
         }
     }
